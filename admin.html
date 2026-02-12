@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Admin - M SORTE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:#000;
+    color:#d4af37;
+    text-align:center;
+}
+
+/* LOGIN */
+.login-box{
+    margin-top:120px;
+}
+
+input{
+    padding:10px;
+    margin:10px;
+    border:none;
+    border-radius:5px;
+    width:200px;
+    text-align:center;
+}
+
+button{
+    padding:10px 20px;
+    border:none;
+    background:gold;
+    font-weight:bold;
+    cursor:pointer;
+    border-radius:5px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(10,1fr);
+    gap:6px;
+    padding:20px;
+    max-width:900px;
+    margin:auto;
+}
+
+.numero{
+    padding:10px;
+    border:1px solid gold;
+    cursor:pointer;
+}
+
+.vendido{
+    background:red;
+    color:white;
+}
+
+.topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px;
+    background:#111;
+}
+
+.hidden{
+    display:none;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="login-box">
+<h1>🔐 Login Admin</h1>
+<input type="text" id="user" placeholder="Usuário"><br>
+<input type="password" id="pass" placeholder="Senha"><br>
+<button onclick="login()">Entrar</button>
+</div>
+
+<!-- PAINEL -->
+<div id="painel" class="hidden">
+
+<div class="topbar">
+<h2>PAINEL M SORTE</h2>
+<button onclick="logout()">Sair</button>
+</div>
+
+<button onclick="resetar()">Resetar Tudo</button>
+
+<div class="grid" id="numeros"></div>
+
+</div>
+
+<script>
+
+const USUARIO = "admin";
+const SENHA = "msorte2026";
+
+const totalNumeros = 500;
+let vendidos = JSON.parse(localStorage.getItem("vendidos")) || [];
+
+/* LOGIN */
+
+function login(){
+    const u = document.getElementById("user").value;
+    const p = document.getElementById("pass").value;
+
+    if(u===USUARIO && p===SENHA){
+        localStorage.setItem("logado","sim");
+        mostrarPainel();
+    }else{
+        alert("Usuário ou senha incorretos");
+    }
+}
+
+function logout(){
+    localStorage.removeItem("logado");
+    location.reload();
+}
+
+function verificarLogin(){
+    if(localStorage.getItem("logado")==="sim"){
+        mostrarPainel();
+    }
+}
+
+function mostrarPainel(){
+    document.getElementById("login").classList.add("hidden");
+    document.getElementById("painel").classList.remove("hidden");
+    criar();
+}
+
+/* PAINEL */
+
+function criar(){
+    const container = document.getElementById("numeros");
+    container.innerHTML="";
+
+    for(let i=1;i<=totalNumeros;i++){
+        const div = document.createElement("div");
+        div.className="numero";
+        div.innerText=i;
+
+        if(vendidos.includes(i)){
+            div.classList.add("vendido");
+        }
+
+        div.onclick=()=>toggle(i);
+        container.appendChild(div);
+    }
+}
+
+function toggle(num){
+    if(vendidos.includes(num)){
+        vendidos = vendidos.filter(n=>n!==num);
+    }else{
+        vendidos.push(num);
+    }
+
+    localStorage.setItem("vendidos",JSON.stringify(vendidos));
+    criar();
+}
+
+function resetar(){
+    if(confirm("Tem certeza que deseja apagar tudo?")){
+        localStorage.removeItem("vendidos");
+        vendidos=[];
+        criar();
+    }
+}
+
+verificarLogin();
+
+</script>
+
+</body>
+</html>
